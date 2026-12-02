@@ -57,7 +57,7 @@ chmod +x atveno-miner
 ```
 
 `--version` prints the version and the build commit, for example
-`atveno-miner 0.1.0 git_commit=…`. Download the miner only from this
+`atveno-miner 0.2.0 git_commit=…`. Download the miner only from this
 repository's releases.
 
 ## Fill In Your Values
@@ -69,7 +69,7 @@ value, angle brackets included, before you run the command.**
 | --- | --- | --- |
 | `<pool-url>` | The address published by the pool you chose | `stratum+tcp://pool.example.com:3333` |
 | `<wallet>` | Your own wallet address. Rewards are paid to it, so check it carefully | `0x1234567890abcdef1234567890abcdef12345678` |
-| `<worker>` | A name for this machine, so you can tell your machines apart on the pool | `rig01` |
+| `<worker>` | A name for this machine, so you can tell your machines apart on the pool. Required | `rig01` |
 
 So `--pool-login <wallet>.<worker>` becomes, for example,
 `--pool-login 0x1234567890abcdef1234567890abcdef12345678.rig01`. The wallet in
@@ -145,18 +145,18 @@ After that, every line starts with the local time and a tag such as `[pool]`,
 | Line | Meaning |
 | --- | --- |
 | `[pool]  connected to …` | Logged in to the pool. |
-| `[pool]  new job  height …  share diff …` | New work, usually with every new block. |
+| `[pool]  new job  …  share diff …` | New work from the pool, with its id and share difficulty. Shown when the share difficulty changes, otherwise at most every 30 seconds. |
 | `warning: …` or `error: …` | Something needs attention; see [Troubleshooting](#troubleshooting). |
 
 Every 60 seconds the miner prints a table, for example:
 
 ```text
-2026-11-24 12:01:00 ── uptime 0:01:00 ─ height 216 ─ share diff 316.5M ──
+2026-12-02 12:01:00 ── uptime 0:01:00 ─ job 1a2 ─ share diff 316.5M ──
  GPU  Hashrate     Temp  Fan  Power  Eff.        A / R / I
- 0    312.6 MH/s   64C   40%  250W   1.25 MH/W   150 / 4 / 0
- 1    332.1 MH/s   64C   40%  249W   1.33 MH/W   168 / 4 / 0
- 2    309.1 MH/s   64C   40%  249W   1.24 MH/W   130 / 1 / 0
- ALL  953.8 MH/s              748W   1.28 MH/W   448 / 9 / 0   (9 stale: a new block arrived first; normal)
+ 0    828.4 MH/s   64C   40%  249W   3.33 MH/W   150 / 4 / 0
+ 1    823.9 MH/s   64C   40%  249W   3.31 MH/W   168 / 4 / 0
+ 2    812.7 MH/s   64C   40%  249W   3.26 MH/W   130 / 1 / 0
+ ALL  2.5 GH/s                747W   3.30 MH/W   448 / 9 / 0   (9 stale: a new job arrived first; normal)
  GPU 0, 1, 2 held at their power limit (250 W)
 ```
 
@@ -164,7 +164,7 @@ Every 60 seconds the miner prints a table, for example:
 | --- | --- |
 | `Hashrate` | Each card's mining speed since the previous table. |
 | `Temp`, `Fan`, `Power`, `Eff.` | Temperature, fan speed, power draw, and hashrate per watt. |
-| `A / R / I` | Shares accepted, rejected and invalid since start. A few rejections marked stale are normal: a new block arrived before the share. |
+| `A / R / I` | Shares accepted, rejected and invalid since start. A few rejections marked stale are normal: a new job arrived before the share. |
 | Last lines | A card held at its power limit is normal while mining. A card slowed down by heat or above the temperature limit needs better cooling. |
 
 Right after start, `warning: dropping the oldest queued shares` may appear: a
@@ -181,12 +181,13 @@ on your hash rate and earnings.
 | `cannot execute binary file: Exec format error` | Not a Linux x86-64 machine. Check `uname -m`. |
 | `version 'GLIBC_2.34' not found` | The system is older than Ubuntu 22.04. Use a newer Linux distribution. |
 | `cuda gpu backend requires NVIDIA driver library libcuda.so.1` | The NVIDIA driver is missing, or the machine was not rebooted after installing it. Install the driver, reboot and check `nvidia-smi`. |
+| `the NVIDIA driver supports CUDA …` with `update the NVIDIA driver` | The driver is too old for this miner. Install a newer driver and reboot. |
 | The GPU self-test fails, or the miner stops because the CPU rejected a GPU share | The card, driver or overclock is faulty. Remove any overclock, update the driver and try again. |
+| `the login needs a worker` | `--pool-login` has no worker name. Write it as `<wallet>.<worker>`. |
 | `wallet checksum mismatch` | The wallet's upper and lower case letters are wrong. Write it all in lower case. |
-| `the pool refused the login` | The pool does not accept the wallet or worker name. Check both, or ask the pool. |
+| `the pool refused the login` | The pool does not accept this wallet, worker or IP address, or this miner version; its reason follows the message. Waiting does not help: fix the cause, download the latest release, or ask the pool. The miner tries again every 60 seconds. |
 | `pool entry is not usable` with `connecting failed` | The pool cannot be reached. Check the address and port in `--pool-url`, and that your firewall allows outgoing connections to it. The miner keeps retrying by itself. |
-| `unsupported protocol` at login | The pool speaks a different protocol version than this miner. Ask the pool which miner version it supports. |
-| `UNSUPPORTED_POW_GENERATION` at login, or `upgrade the miner` | The pool needs a newer miner. Waiting does not help: download the latest release. |
-| `the pool has no job source` | The pool has no work to hand out. Nothing to fix on your side; tell the pool. |
-| Repeated `work was not renewed in time` | Work from the pool stopped arriving. A firewall or load balancer between you and the pool may be closing idle connections. |
-| Many `invalid_pow` or `low_difficulty` rejections | The miner and the pool disagree on the protocol. Stop the miner and tell the pool, with the output of `./atveno-miner --version`. |
+| `no job from …; trying the next entry` | The pool has no work to hand out. Nothing to fix on your side; with a backup pool the miner mines there meanwhile. |
+| Many `nonce_v_constraint` or `a_hash_above_target` rejections | The miner and the pool expect different miner versions. Download the latest release. |
+| Many `low_difficulty`, `duplicate`, `extranonce_mismatch` or `malformed` rejections | The miner and the pool disagree on the protocol. Stop the miner and tell the pool, with the output of `./atveno-miner --version`. |
+| The miner stops with `its search reported nothing for … ms` | A card stopped responding to the driver. Check the card's riser, power supply and overclock, then start the miner again. Leave out a card that keeps hanging with `--gpu-devices`. |
