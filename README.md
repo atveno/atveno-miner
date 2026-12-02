@@ -125,7 +125,7 @@ These are all the options.
 | `--pool-url <URL>` | Required. Pool address, `stratum+tcp://HOST:PORT`. Repeat it to add backup pools, tried in order. |
 | `--pool-login <WALLET.WORKER>` | Required. Your wallet and a worker name, both required. A mixed-case wallet must match its EIP-55 checksum; all lower case always works. The worker name is up to 64 characters from `A-Z a-z 0-9 . _ -`. |
 | `--gpu-devices <INDEXES>` | Cards to mine on, as comma-separated indexes such as `0` or `0,2`. Default: every card. If the indexes do not match the order `nvidia-smi` lists, put `CUDA_DEVICE_ORDER=PCI_BUS_ID` before the command. |
-| `--threads <COUNT>` | Mine on the CPU with this many threads (at most 64) instead of on the cards. |
+| `--cpu [THREADS]` | Mine on the CPU instead of on the cards: on every logical CPU, or on the number of threads given, as in `--cpu 16`. |
 | `--status-bind <ADDRESS:PORT>` | Serve the miner's status (`/status`, JSON) and metrics (`/metrics`, Prometheus) on this address. Bind it to `127.0.0.1` or a private network only. |
 | `--log-format <FORMAT>` | `terminal` (default) shows the view described below, in local time. `json` and `compact` print every event with all its details, in UTC; use them to collect logs. |
 | `--benchmark-gpu` | Measure the selected cards and exit, without mining. |
