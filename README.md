@@ -1,8 +1,8 @@
 # atveno-miner
 
-`atveno-miner` mines Atveno on NVIDIA GPUs through a mining pool of your
-choice. This repository publishes prebuilt binaries only; it contains no source
-code.
+`atveno-miner` mines Atveno on NVIDIA GPUs, or on the CPU, through a mining
+pool of your choice. This repository publishes prebuilt binaries only; it
+contains no source code.
 
 - Mines on every NVIDIA card in the machine by default.
 - Checks every GPU against reference vectors before it mines, and re-verifies
@@ -13,12 +13,13 @@ code.
 | | |
 | --- | --- |
 | Operating system | Linux x86-64 with glibc 2.34 or newer (Ubuntu 22.04 or newer). On Windows 10 or 11, run it in WSL 2: see [Mining on Windows](WINDOWS.md). There is no macOS build. |
-| GPU | NVIDIA RTX 20 series (Turing) or newer. AMD and Intel GPUs are not supported. |
-| NVIDIA driver | Version 580 or newer. You need only the driver, not the CUDA Toolkit. |
+| GPU | For GPU mining: NVIDIA RTX 20 series (Turing) or newer. AMD and Intel GPUs are not supported. |
+| NVIDIA driver | For GPU mining: version 580 or newer. You need only the driver, not the CUDA Toolkit. |
+| CPU | For CPU mining: any x86-64 processor, Intel or AMD. It needs no NVIDIA card or driver. |
 | Pool | The address of a mining pool that supports Atveno (`stratum+tcp://HOST:PORT`), written as `<pool-url>` below. Pools are run independently of this project; choose one yourself. |
 | Wallet | An EVM address (`0x` followed by 40 hex digits), written as `<wallet>` below. |
 
-Check the driver:
+For GPU mining, check the driver:
 
 ```bash
 nvidia-smi
@@ -92,6 +93,19 @@ To mine on some cards only, list their indexes with `--gpu-devices`:
 Repeat `--pool-url` to add backup pools. They are tried in order when the
 first one fails, and the miner returns to the first one when it recovers.
 
+## Mine on the CPU
+
+On a machine without an NVIDIA card, or to leave the cards out, add `--cpu`.
+The miner then searches on every logical CPU:
+
+```bash
+./atveno-miner --pool-url <pool-url> --pool-login <wallet>.<worker> --cpu
+```
+
+To use fewer threads, give their number, for example `--cpu 16`. A CPU is far
+slower than a GPU: two Intel Xeon E5-2690 v4 processors (56 threads) mine
+about 0.6 MH/s, one RTX 3080 about 830 MH/s.
+
 ## Run in the Background
 
 To keep the miner running after you close the terminal or SSH session, start
@@ -136,8 +150,9 @@ For more detailed logs, put `RUST_LOG=atveno::miner=debug` before the command.
 ## What You Should See
 
 When it starts, the miner prints a summary: its version, the pool, your wallet
-and worker, one line per card ending in `self-test OK`, and the time zone of
-the timestamps. If any card fails its self-test, the miner does not start.
+and worker, one line per card ending in `self-test OK` (with `--cpu`, the
+number of CPU threads instead), and the time zone of the timestamps. If any
+card fails its self-test, the miner does not start.
 
 After that, every line starts with the local time and a tag such as `[pool]`,
 `[share]` or `[gpu0]`:
