@@ -1,8 +1,7 @@
 # atveno-miner
 
 `atveno-miner` mines Atveno on NVIDIA GPUs, or on the CPU, through a mining
-pool of your choice. This repository publishes prebuilt binaries only; it
-contains no source code.
+pool of your choice.
 
 - Mines on every NVIDIA card in the machine by default.
 - Checks every GPU against reference vectors before it mines, and re-verifies
@@ -102,9 +101,7 @@ The miner then searches on every logical CPU:
 ./atveno-miner --pool-url <pool-url> --pool-login <wallet>.<worker> --cpu
 ```
 
-To use fewer threads, give their number, for example `--cpu 16`. A CPU is far
-slower than a GPU: two Intel Xeon E5-2690 v4 processors (56 threads) mine
-about 0.6 MH/s, one RTX 3080 about 830 MH/s.
+To use fewer threads, give their number, for example `--cpu 16`.
 
 ## Run in the Background
 
