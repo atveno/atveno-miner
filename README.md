@@ -52,6 +52,28 @@ The miner runs in WSL 2. Follow [Mining on Windows](WINDOWS.md).
 
 </details>
 
+<details open>
+<summary><b>Check the file</b></summary>
+
+Run this in the folder with the download. It prints `OK` if the file matches the
+published SHA-256.
+
+Linux:
+
+```bash
+curl -sL https://github.com/atveno/atveno-miner/releases/latest/download/SHA256SUMS | sha256sum -c
+```
+
+Mac:
+
+```bash
+curl -sL https://github.com/atveno/atveno-miner/releases/latest/download/SHA256SUMS-macos | shasum -a 256 -c
+```
+
+If it prints `FAILED`, delete the file and download it again.
+
+</details>
+
 ## Start Mining
 
 **Replace every placeholder with your own value, angle brackets included:**
@@ -256,3 +278,4 @@ The pool's own statistics are the authority on your hash rate and earnings.
 - [Documentation](https://docs.atveno.ai/en/nodes/atveno-miner)
 - [Community](https://docs.atveno.ai/en/participate/community), for questions
 - [Issues](https://github.com/atveno/atveno-miner/issues), to report a problem with the miner. Add the output of `--version`.
+- [Security policy](https://github.com/atveno/atveno-miner/security/policy), to report a vulnerability privately
