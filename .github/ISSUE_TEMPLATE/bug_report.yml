@@ -1,0 +1,58 @@
+name: Report a problem
+description: atveno-miner does not start, stops, or does not mine as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check [Troubleshooting](https://github.com/atveno/atveno-miner#troubleshooting) first.
+        Issues are public. Never post private keys or a recovery phrase, and remove your wallet address from the log if you want to keep it private.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `./atveno-miner --version`
+      placeholder: atveno-miner 0.3.0 git_commit=…
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Linux
+        - Windows (WSL 2)
+        - Mac (Apple silicon)
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: GPU and driver, or CPU
+      description: For NVIDIA cards, `nvidia-smi` shows both
+      placeholder: 2 × RTX 3080, driver 580.95
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The full command you ran
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, what you expected, and whether it happens every time
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: From the start of the miner to the problem
+      render: text
+    validations:
+      required: false

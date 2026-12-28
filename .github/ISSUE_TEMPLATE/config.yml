@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://discord.com/invite/aCuKY5AUte
+    about: Ask about mining and the Testnet in the Atveno Discord.
+  - name: Report a vulnerability
+    url: https://github.com/atveno/.github/blob/main/SECURITY.md
+    about: Report exploitable problems privately, not in a public issue.
