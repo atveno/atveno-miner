@@ -12,7 +12,7 @@ gives it your NVIDIA cards through the normal Windows driver.
 | Virtualization | Turned on in the BIOS or UEFI settings (named Intel VT-x, AMD-V or SVM). Most PCs have it on already. |
 | GPU | NVIDIA RTX 20 series (Turing) or newer. |
 | NVIDIA driver | The normal Windows driver, version 580 or newer. WSL uses this driver; install no other. |
-| Pool and wallet | A pool address and a wallet, as in the [README](README.md#requirements). |
+| Pool and wallet | A pool address and a wallet, as in the [README](README.md#start-mining). |
 
 ## 1. Update the NVIDIA Driver
 
@@ -105,7 +105,7 @@ value, angle brackets included, before you run the command.**
 | `<worker>` | A name for this machine, so you can tell your machines apart on the pool | `rig01` |
 
 The wallet in the example is not a real one: never copy it, or your rewards
-are lost. Pools are run independently of this project; choose one yourself.
+are lost.
 
 ## 6. Mine
 
